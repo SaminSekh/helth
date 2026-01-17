@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্বাস্থ্য ও ক্যালরি ট্র্যাকার</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png">
+    <!-- ফন্ট আইকনের জন্য -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- বাংলা ফন্ট -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- নেভিগেশন বার -->
+        <nav class="navbar">
+
+            <button class="menu-btn" id="menuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                <h1>স্বাস্থ্য ট্র্যাকার</h1>
+            </div>
+        </nav>
+
+        <!-- সাইডবার মেনু -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>মেনু</h2>
+                <button class="close-btn" id="closeBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="active"><i class="fas fa-chart-line"></i> ড্যাশবোর্ড</a></li>
+                <li><a href="#food-diary"><i class="fas fa-utensils"></i> খাদ্য ডায়েরি</a></li>
+                <li><a href="#add-food"><i class="fas fa-plus-circle"></i> খাবার যোগ করুন</a></li>
+                <li><a href="#search-food"><i class="fas fa-search"></i> খাবার অনুসন্ধান</a></li>
+                <li><a href="#target"><i class="fas fa-bullseye"></i> লক্ষ্য নির্ধারণ</a></li>
+                <li><a href="#diet-chart"><i class="fas fa-clipboard-list"></i> ডায়েট চার্ট</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <h3 id="userName">আপনার নাম</h3>
+                        <p id="currentDate">তারিখ লোড হচ্ছে...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- প্রধান কন্টেন্ট -->
+        <main class="main-content">
+            <!-- ড্যাশবোর্ড সেকশন -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> আজকের সারাংশ</h2>
+                    <p id="todayDate"></p>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-card calorie">
+                        <div class="stat-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>ক্যালরি গ্রহণ</h3>
+                            <p class="stat-value" id="caloriesConsumed">0</p>
+                            <p class="stat-target" id="calorieTarget">লক্ষ্য: 2000 ক্যালরি</p>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="calorieProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card protein">
+                        <div class="stat-icon">
+                            <i class="fas fa-drumstick-bite"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>প্রোটিন</h3>
+                            <p class="stat-value" id="proteinConsumed">0g</p>
+                            <p class="stat-target">লক্ষ্য: 50g</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card carbs">
+                        <div class="stat-icon">
+                            <i class="fas fa-bread-slice"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>কার্বোহাইড্রেট</h3>
+                            <p class="stat-value" id="carbsConsumed">0g</p>
+                            <p class="stat-target">লক্ষ্য: 250g</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card fat">
+                        <div class="stat-icon">
+                            <i class="fas fa-oil-can"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>ফ্যাট</h3>
+                            <p class="stat-value" id="fatConsumed">0g</p>
+                            <p class="stat-target">লক্ষ্য: 65g</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ড্যাশবোর্ড চার্ট সেকশন -->
+                <div class="dashboard-chart-section">
+                    <div class="section-header-small">
+                        <h3><i class="fas fa-chart-bar"></i> ক্যালরি চার্ট</h3>
+                        <div class="chart-filters">
+                            <button class="chart-filter-btn active" data-range="week">সপ্তাহ</button>
+                            <button class="chart-filter-btn" data-range="month">মাস</button>
+                        </div>
+                    </div>
+                    <div class="chart-container-small">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-foods">
+                    <h3><i class="fas fa-history"></i> সাম্প্রতিক খাবার</h3>
+                    <div class="food-list" id="recentFoodsList">
+                        <!-- সাম্প্রতিক খাবার লোড হবে -->
+                        <p class="empty-state">আজ কোনো খাবার যোগ করা হয়নি।</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- খাদ্য ডায়েরি সেকশন -->
+            <section id="food-diary" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-utensils"></i> খাদ্য ডায়েরি</h2>
+                    <div class="date-selector">
+                        <button id="prevDay"><i class="fas fa-chevron-left"></i></button>
+                        <span id="diaryDate">আজ</span>
+                        <button id="nextDay"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="meal-sections">
+                    <!-- ব্রেকফাস্ট -->
+                    <div class="meal-section">
+                        <h3><i class="fas fa-sun"></i> সকালের নাস্তা</h3>
+                        <div class="meal-foods" id="breakfastList">
+                            <!-- ব্রেকফাস্ট আইটেম লোড হবে -->
+                            <p class="empty-state">কোনো খাবার যোগ করা হয়নি</p>
+                        </div>
+                        <button class="add-food-btn" data-meal="breakfast">
+                            <i class="fas fa-plus"></i> খাবার যোগ করুন
+                        </button>
+                    </div>
+
+                    <!-- লাঞ্চ -->
+                    <div class="meal-section">
+                        <h3><i class="fas fa-sun"></i> দুপুরের খাবার</h3>
+                        <div class="meal-foods" id="lunchList">
+                            <!-- লাঞ্চ আইটেম লোড হবে -->
+                            <p class="empty-state">কোনো খাবার যোগ করা হয়নি</p>
+                        </div>
+                        <button class="add-food-btn" data-meal="lunch">
+                            <i class="fas fa-plus"></i> খাবার যোগ করুন
+                        </button>
+                    </div>
+
+                    <!-- ডিনার -->
+                    <div class="meal-section">
+                        <h3><i class="fas fa-moon"></i> রাতের খাবার</h3>
+                        <div class="meal-foods" id="dinnerList">
+                            <!-- ডিনার আইটেম লোড হবে -->
+                            <p class="empty-state">কোনো খাবার যোগ করা হয়নি</p>
+                        </div>
+                        <button class="add-food-btn" data-meal="dinner">
+                            <i class="fas fa-plus"></i> খাবার যোগ করুন
+                        </button>
+                    </div>
+
+                    <!-- স্ন্যাক্স -->
+                    <div class="meal-section">
+                        <h3><i class="fas fa-apple-alt"></i> স্ন্যাক্স</h3>
+                        <div class="meal-foods" id="snacksList">
+                            <!-- স্ন্যাক্স আইটেম লোড হবে -->
+                            <p class="empty-state">কোনো খাবার যোগ করা হয়নি</p>
+                        </div>
+                        <button class="add-food-btn" data-meal="snacks">
+                            <i class="fas fa-plus"></i> খাবার যোগ করুন
+                        </button>
+                    </div>
+                </div>
+
+                <div class="diary-summary">
+                    <h3>দিনের সারাংশ</h3>
+                    <div class="summary-stats">
+                        <div class="summary-item">
+                            <span>মোট ক্যালরি</span>
+                            <span id="diaryTotalCalories">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>প্রোটিন</span>
+                            <span id="diaryTotalProtein">0g</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>কার্বোহাইড্রেট</span>
+                            <span id="diaryTotalCarbs">0g</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>ফ্যাট</span>
+                            <span id="diaryTotalFat">0g</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- খাবার যোগ করুন সেকশন -->
+            <section id="add-food" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-plus-circle"></i> খাবার যোগ করুন</h2>
+                </div>
+
+                <div class="form-container">
+                    <form id="addFoodForm">
+                        <div class="form-group">
+                            <label for="foodName">খাবারের নাম *</label>
+                            <input type="text" id="foodName" placeholder="উদাহরণ: ভাত, মাছ, ডিম" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="foodCalories">ক্যালরি (প্রতি ১০০ গ্রাম) *</label>
+                            <input type="number" id="foodCalories" min="0" step="1" placeholder="130" required>
+                        </div>
+
+                        <div class="nutrition-fields">
+                            <h3>পুষ্টিগুণ (প্রতি ১০০ গ্রাম)</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="foodProtein">প্রোটিন (গ্রাম)</label>
+                                    <input type="number" id="foodProtein" min="0" step="0.1" placeholder="7.5">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="foodCarbs">কার্বোহাইড্রেট (গ্রাম)</label>
+                                    <input type="number" id="foodCarbs" min="0" step="0.1" placeholder="28">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="foodFat">ফ্যাট (গ্রাম)</label>
+                                    <input type="number" id="foodFat" min="0" step="0.1" placeholder="0.5">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="foodServing">সার্ভিং সাইজ (গ্রাম)</label>
+                                    <input type="number" id="foodServing" min="0" step="1" value="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="foodCategory">খাবারের ধরন</label>
+                            <select id="foodCategory">
+                                <option value="general">সাধারণ</option>
+                                <option value="breakfast">সকালের নাস্তা</option>
+                                <option value="lunch">দুপুরের খাবার</option>
+                                <option value="dinner">রাতের খাবার</option>
+                                <option value="snack">স্ন্যাক্স</option>
+                            </select>
+                        </div>
+
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> খাবার সংরক্ষণ করুন
+                            </button>
+                            <button type="button" id="resetForm" class="btn-secondary">
+                                <i class="fas fa-redo"></i> রিসেট
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="my-foods">
+                    <h3><i class="fas fa-list"></i> আমার সংরক্ষিত খাবার</h3>
+                    <div class="food-list" id="myFoodsList">
+                        <!-- সংরক্ষিত খাবার লোড হবে -->
+                        <p class="empty-state">কোনো খাবার সংরক্ষণ করা হয়নি</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- খাবার অনুসন্ধান সেকশন -->
+            <section id="search-food" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-search"></i> খাবার অনুসন্ধান</h2>
+                </div>
+
+                <div class="search-container">
+                    <div class="search-box">
+                        <select id="searchFilter" class="search-filter">
+                            <option value="all">সব খাবার</option>
+                            <optgroup label="ক্যাটাগরি">
+                                <option value="rice_bread">ভাত ও রুটি</option>
+                                <option value="fish_meat">মাছ ও মাংস</option>
+                                <option value="dal">ডাল</option>
+                                <option value="veg">শাকসবজি ও ভর্তা</option>
+                                <option value="sweets">মিষ্টি ও ডেজার্ট</option>
+                                <option value="fastfood">ফাস্ট ফুড</option>
+                                <option value="fruits">ফল ও পানীয়</option>
+                            </optgroup>
+                            <option value="low_calorie">কম ক্যালরি (<150 kcal)</option>
+                            <option value="high_protein">উচ্চ প্রোটিন (>15g)</option>
+                            <option value="low_carb">কম কার্বোহাইড্রেট (<20g)< /option>
+                            <option value="low_fat">কম ফ্যাট (<5g)< /option>
+                            <option value="high_fiber">উচ্চ ফাইবার</option>
+                            </optgroup>
+                        </select>
+                        <input type="text" id="searchInput" placeholder="খাবারের নাম লিখুন...">
+                        <button id="searchBtn">
+                            <i class="fas fa-search"></i> অনুসন্ধান
+                        </button>
+                    </div>
+
+
+                    <div class="search-results empty" id="searchResults">
+                        <!-- অনুসন্ধান ফলাফল এখানে দেখাবে -->
+                        <div class="initial-message">
+                            <i class="fas fa-search"></i>
+                            <h3>খাবার অনুসন্ধান করুন</h3>
+                            <p>খাবারের নাম লিখে অনুসন্ধান করুন এবং পুষ্টিগুণ দেখুন</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- লক্ষ্য নির্ধারণ সেকশন -->
+            <section id="target" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bullseye"></i> লক্ষ্য নির্ধারণ</h2>
+                </div>
+
+                <!-- পুষ্টি ক্যালকুলেটর -->
+                <div class="calculator-container">
+                    <div class="calculator-header">
+                        <h3><i class="fas fa-calculator"></i> পুষ্টি ক্যালকুলেটর</h3>
+                        <p>আপনার ব্যক্তিগত তথ্য দিয়ে সঠিক পুষ্টি লক্ষ্য নির্ধারণ করুন</p>
+                    </div>
+
+                    <form id="calculatorForm">
+                        <div class="calculator-grid">
+                            <div class="form-group">
+                                <label for="calcAge"><i class="fas fa-birthday-cake"></i> বয়স (বছর) *</label>
+                                <input type="number" id="calcAge" min="10" max="100" placeholder="25" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calcGender"><i class="fas fa-venus-mars"></i> লিঙ্গ *</label>
+                                <select id="calcGender" required>
+                                    <option value="">নির্বাচন করুন</option>
+                                    <option value="male">পুরুষ</option>
+                                    <option value="female">মহিলা</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calcHeight"><i class="fas fa-ruler-vertical"></i> উচ্চতা (সেমি) *</label>
+                                <input type="number" id="calcHeight" min="100" max="250" step="0.1" placeholder="170"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calcWeight"><i class="fas fa-weight"></i> ওজন (কেজি) *</label>
+                                <input type="number" id="calcWeight" min="30" max="300" step="0.1" placeholder="70"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calcActivity"><i class="fas fa-running"></i> শারীরিক কার্যকলাপ *</label>
+                                <select id="calcActivity" required>
+                                    <option value="">নির্বাচন করুন</option>
+                                    <option value="1.2">নিষ্ক্রিয় (কোন ব্যায়াম নেই)</option>
+                                    <option value="1.375">হালকা সক্রিয় (সপ্তাহে ১-৩ দিন)</option>
+                                    <option value="1.55">মাঝারি সক্রিয় (সপ্তাহে ৩-৫ দিন)</option>
+                                    <option value="1.725">খুব সক্রিয় (সপ্তাহে ৬-৭ দিন)</option>
+                                    <option value="1.9">অত্যন্ত সক্রিয় (দিনে ২ বার)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="calcSleep"><i class="fas fa-bed"></i> ঘুমের সময় (ঘন্টা) *</label>
+                                <input type="number" id="calcSleep" min="3" max="12" step="0.5" placeholder="7"
+                                    required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="calcGoalRange"><i class="fas fa-target"></i> লক্ষ্য *</label>
+                                <div class="goal-slider-container">
+                                    <input type="range" id="calcGoalRange" min="-1000" max="1000" step="100" value="0"
+                                        required>
+                                    <div class="goal-slider-labels">
+                                        <span class="goal-label-left"><i class="fas fa-arrow-down"></i> ওজন কমান</span>
+                                        <span class="goal-label-center"><i class="fas fa-balance-scale"></i> বজায়
+                                            রাখুন</span>
+                                        <span class="goal-label-right"><i class="fas fa-arrow-up"></i> ওজন বাড়ান</span>
+                                    </div>
+                                    <div class="goal-value-display">
+                                        <div class="goal-icon" id="goalIcon">
+                                            <i class="fas fa-balance-scale"></i>
+                                        </div>
+                                        <div class="goal-text">
+                                            <span id="goalText">ওজন ধরে রাখা</span>
+                                            <span id="goalCalories" class="goal-calories">০ ক্যালরি সমন্বয়</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="calculator-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-calculator"></i> গণনা করুন
+                            </button>
+                            <button type="button" id="resetCalculator" class="btn-secondary">
+                                <i class="fas fa-redo"></i> রিসেট
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- ক্যালকুলেটর ফলাফল -->
+                    <div class="calculator-results" id="calculatorResults" style="display: none;">
+                        <h4><i class="fas fa-chart-line"></i> আপনার পুষ্টি সুপারিশ</h4>
+
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <div class="result-info">
+                                    <span class="result-label">BMI</span>
+                                    <span class="result-value" id="resultBMI">-</span>
+                                    <span class="result-status" id="resultBMIStatus">-</span>
+                                </div>
+                            </div>
+
+                            <div class="result-card">
+                                <div class="result-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="result-info">
+                                    <span class="result-label">BMR</span>
+                                    <span class="result-value" id="resultBMR">-</span>
+                                    <span class="result-status">বেসাল মেটাবলিক রেট</span>
+                                </div>
+                            </div>
+
+                            <div class="result-card highlight">
+                                <div class="result-icon">
+                                    <i class="fas fa-bullseye"></i>
+                                </div>
+                                <div class="result-info">
+                                    <span class="result-label">দৈনিক ক্যালরি</span>
+                                    <span class="result-value" id="resultCalories">-</span>
+                                    <span class="result-status">প্রস্তাবিত</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="macros-grid">
+                            <div class="macro-card">
+                                <i class="fas fa-drumstick-bite"></i>
+                                <span class="macro-label">প্রোটিন</span>
+                                <span class="macro-value" id="resultProtein">-</span>
+                            </div>
+                            <div class="macro-card">
+                                <i class="fas fa-bread-slice"></i>
+                                <span class="macro-label">কার্বোহাইড্রেট</span>
+                                <span class="macro-value" id="resultCarbs">-</span>
+                            </div>
+                            <div class="macro-card">
+                                <i class="fas fa-oil-can"></i>
+                                <span class="macro-label">ফ্যাট</span>
+                                <span class="macro-value" id="resultFat">-</span>
+                            </div>
+                        </div>
+
+                        <div class="recommendations-box">
+                            <h5><i class="fas fa-lightbulb"></i> পরামর্শ</h5>
+                            <div id="calculatorRecommendations"></div>
+                        </div>
+
+                        <button type="button" id="applyCalculatedTargets" class="btn-primary full-width">
+                            <i class="fas fa-check"></i> এই লক্ষ্যগুলি প্রয়োগ করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ম্যানুয়াল লক্ষ্য সেটিং -->
+                <div class="form-container">
+                    <div class="manual-target-header">
+                        <h3><i class="fas fa-edit"></i> ম্যানুয়াল লক্ষ্য নির্ধারণ</h3>
+                        <p>অথবা আপনার নিজস্ব লক্ষ্য ম্যানুয়ালি সেট করুন</p>
+                    </div>
+                    <form id="targetForm">
+                        <div class="form-group">
+                            <label for="userNameInput">আপনার নাম</label>
+                            <input type="text" id="userNameInput" placeholder="আপনার নাম লিখুন">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dailyCalorieTarget">দৈনিক ক্যালরি লক্ষ্য</label>
+                            <input type="number" id="dailyCalorieTarget" min="1000" max="5000" step="50" value="2000">
+                            <div class="range-slider">
+                                <input type="range" id="calorieRange" min="1000" max="5000" step="50" value="2000">
+                                <div class="range-values">
+                                    <span>1000</span>
+                                    <span id="currentCalorieValue">2000</span>
+                                    <span>5000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nutrition-targets">
+                            <h3>পুষ্টিগুণ লক্ষ্যমাত্রা</h3>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="proteinTarget">প্রোটিন (গ্রাম)</label>
+                                    <input type="number" id="proteinTarget" min="0" step="1" value="50">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="carbsTarget">কার্বোহাইড্রেট (গ্রাম)</label>
+                                    <input type="number" id="carbsTarget" min="0" step="1" value="250">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="fatTarget">ফ্যাট (গ্রাম)</label>
+                                    <input type="number" id="fatTarget" min="0" step="1" value="65">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weightGoal">ওজন লক্ষ্য</label>
+                            <select id="weightGoal">
+                                <option value="maintain">ওজন ধরে রাখা</option>
+                                <option value="lose">ওজন কমানো</option>
+                                <option value="gain">ওজন বাড়ানো</option>
+                            </select>
+                        </div>
+
+                        <div class="form-buttons">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-bullseye"></i> লক্ষ্য সংরক্ষণ করুন
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="target-summary">
+                    <h3><i class="fas fa-chart-pie"></i> লক্ষ্য সারাংশ</h3>
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span>দৈনিক ক্যালরি লক্ষ্য</span>
+                            <span id="targetCalorieDisplay">2000</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>প্রোটিন লক্ষ্য</span>
+                            <span id="targetProteinDisplay">50g</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>কার্বোহাইড্রেট লক্ষ্য</span>
+                            <span id="targetCarbsDisplay">250g</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>ফ্যাট লক্ষ্য</span>
+                            <span id="targetFatDisplay">65g</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>ওজন লক্ষ্য</span>
+                            <span id="targetWeightDisplay">ওজন ধরে রাখা</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ডায়েট চার্ট সেকশন -->
+            <section id="diet-chart" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-clipboard-list"></i> ডায়েট চার্ট</h2>
+                    <button id="generateChart" class="btn-primary">
+                        <i class="fas fa-chart-bar"></i> চার্ট তৈরি করুন
+                    </button>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>আপনার ডায়েট চার্ট</h3>
+                        <p id="chartDateRange">তারিখ: আজ</p>
+                    </div>
+
+                    <div class="chart-content">
+                        <div class="chart-summary">
+                            <div class="chart-summary-item">
+                                <span>গড় দৈনিক ক্যালরি</span>
+                                <span id="avgDailyCalories">0</span>
+                            </div>
+                            <div class="chart-summary-item">
+                                <span>লক্ষ্য ক্যালরি</span>
+                                <span id="chartTargetCalories">2000</span>
+                            </div>
+                            <div class="chart-summary-item">
+                                <span>লক্ষ্য অর্জন</span>
+                                <span id="chartGoalAchievement">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="chart-visual">
+                            <canvas id="calorieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="diet-recommendations">
+                        <h3><i class="fas fa-lightbulb"></i> ডায়েট সুপারিশ</h3>
+                        <div id="dietRecommendations">
+                            <p>ডেটা বিশ্লেষণের জন্য প্রথমে কিছু দিনের ডেটা যোগ করুন এবং তারপর "চার্ট তৈরি করুন" বাটন
+                                ক্লিক করুন।</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ফ্লোটিং অ্যাকশন বাটন -->
+        <button class="fab" id="fab">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- ফুড আইটেম মডাল -->
+        <div class="modal" id="foodModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">খাবার যোগ করুন</h3>
+                    <button class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- মডাল কন্টেন্ট এখানে লোড হবে -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ইনস্টলেশন প্রম্পট -->
+        <div class="install-prompt" id="installPrompt">
+            <div class="install-content">
+                <i class="fas fa-mobile-alt"></i>
+                <div class="install-text">
+                    <h3>অ্যাপ ইনস্টল করুন</h3>
+                    <p>স্বাস্থ্য ট্র্যাকার অ্যাপটি আপনার ডিভাইসে ইনস্টল করুন</p>
+                </div>
+                <div class="install-buttons">
+                    <button id="installCancel" class="btn-secondary">না</button>
+                    <button id="installConfirm" class="btn-primary">ইনস্টল</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Chart.js লাইব্রেরি -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- বাংলাদেশী খাবারের ডাটাবেস -->
+    <script src="bengali-foods.js"></script>
+    <!-- মূল অ্যাপ্লিকেশন -->
+    <script src="app.js"></script>
+</body>
+
+</html>
